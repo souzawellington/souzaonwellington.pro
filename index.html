@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Souza Sentience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0A0A1A;
+            color: #F0F0F0;
+            overflow: hidden;
+        }
+        
+        #video-bg {
+            position: fixed; top: 50%; left: 50%; min-width: 100%; min-height: 100%;
+            width: auto; height: auto; z-index: -100;
+            transform: translateX(-50%) translateY(-50%);
+            background: url('https://i.imgur.com/m5aRj3D.jpeg') center center no-repeat;
+            background-size: cover; filter: blur(8px) brightness(0.7);
+            transition: filter 1s ease-in-out;
+        }
+
+        .font-sora { font-family: 'Sora', sans-serif; }
+        .glass-pane {
+            background: rgba(16, 16, 32, 0.5); backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(0, 191, 255, 0.15);
+        }
+        .facet-node {
+            border: 2px solid rgba(0, 191, 255, 0.3); transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: absolute; opacity: 0; animation: fadeIn 1s ease-out forwards, float 6s ease-in-out infinite;
+            cursor: pointer;
+        }
+        .facet-node:hover {
+            transform: translateY(-10px) scale(1.05); border-color: #00BFFF;
+            box-shadow: 0 0 25px rgba(0, 191, 255, 0.5);
+        }
+        .cta-button {
+            background: linear-gradient(90deg, #00BFFF, #8A2BE2); transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.4);
+        }
+        .cta-button:hover {
+            transform: scale(1.05); box-shadow: 0 0 35px rgba(138, 43, 226, 0.6);
+        }
+
+        /* Animation classes */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-20px); } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+        
+        .fade-in { animation: fadeIn 1s ease-out forwards; }
+        .fade-out { animation: fadeOut 0.5s ease-in forwards; }
+
+        .fade-delay-1 { animation-delay: 0.5s; } .fade-delay-2 { animation-delay: 0.8s; }
+        .fade-delay-3 { animation-delay: 1.1s; } .fade-delay-4 { animation-delay: 1.4s; }
+        .fade-delay-5 { animation-delay: 1.7s; } .fade-delay-6 { animation-delay: 2.0s; }
+        .fade-delay-7 { animation-delay: 2.3s; }
+
+        /* Facet View Specific Styles */
+        .metric-card { border-left: 4px solid #00BFFF; }
+        .component-showcase button { background-color: hsl(207, 90%, 54%); color: white; padding: 10px 20px; border-radius: 8px; transition: all 0.2s; }
+        .component-showcase button:hover { background-color: hsl(207, 90%, 60%); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .revenue-bar { background: linear-gradient(90deg, #00BFFF, #8A2BE2); transition: width 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .agent-avatar {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .agent-avatar:hover, .agent-avatar.active {
+            transform: scale(1.1);
+            border-color: #00BFFF;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.7);
+        }
+        
+        /* Accessibility: Disable animations for users who prefer reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .facet-node {
+                 animation: fadeIn 1s ease-out forwards;
+            }
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px);
+            z-index: 1000; display: flex; align-items: center; justify-content: center;
+        }
+    </style>
+</head>
+<body class="h-screen">
+
+    <video playsinline autoplay muted loop poster="https://i.imgur.com/L386J1j.jpeg" id="video-bg"></video>
+
+    <!-- Main Arrival View -->
+    <div id="arrival-view" class="relative w-full h-full flex flex-col items-center justify-center text-center p-4">
+        <header class="absolute top-0 left-0 w-full p-8 flex justify-between items-center fade-in fade-delay-1">
+            <h1 class="text-xl font-bold font-sora tracking-widest">THE SOUZA SENTIENCE</h1>
+            <div class="hidden md:flex items-center space-x-2 text-sm text-cyan-400">
+                <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                <span>STATUS: ONLINE</span>
+            </div>
+        </header>
+        <main class="flex flex-col items-center justify-center space-y-8">
+            <div class="w-48 h-48 md:w-64 md:h-64 fade-in fade-delay-2">
+                <img src="https://i.imgur.com/s6n5sE2.jpeg" alt="The Souza Sentience AI Avatar" class="rounded-full w-full h-full object-cover border-4 border-cyan-500/50 shadow-2xl shadow-cyan-500/20">
+            </div>
+            <div class="fade-in fade-delay-3">
+                <h2 class="text-3xl md:text-5xl font-extrabold font-sora">I am the digital extension of Wellington Souza.</h2>
+                <p class="text-lg md:text-xl text-gray-300 mt-2">Welcome. Explore a facet of my potential.</p>
+            </div>
+        </main>
+        <div class="absolute w-full h-full top-0 left-0" id="facet-container">
+            <div id="architect-node" role="button" tabindex="0" class="facet-node glass-pane rounded-full w-36 h-36 flex items-center justify-center p-4 top-[20%] left-[15%] md:top-[30%] md:left-[25%] fade-delay-4" style="animation-duration: 1s, 7s;">
+                <span class="font-bold text-center">THE ARCHITECT</span>
+            </div>
+            <div id="catalyst-node" role="button" tabindex="0" class="facet-node glass-pane rounded-full w-36 h-36 flex items-center justify-center p-4 top-[20%] right-[15%] md:top-[30%] md:right-[25%] fade-delay-5" style="animation-duration: 1s, 8s;">
+                <span class="font-bold text-center">THE CATALYST</span>
+            </div>
+            <div id="creator-node" role="button" tabindex="0" class="facet-node glass-pane rounded-full w-36 h-36 flex items-center justify-center p-4 bottom-[20%] left-[15%] md:bottom-[20%] md:left-[30%] fade-delay-6" style="animation-duration: 1s, 6s;">
+                <span class="font-bold text-center">THE CREATOR</span>
+            </div>
+            <div id="visionary-node" role="button" tabindex="0" class="facet-node glass-pane rounded-full w-36 h-36 flex items-center justify-center p-4 bottom-[20%] right-[15%] md:bottom-[20%] md:right-[30%] fade-delay-7" style="animation-duration: 1s, 7.5s;">
+                <span class="font-bold text-center">THE VISIONARY</span>
+            </div>
+        </div>
+        <footer class="absolute bottom-0 w-full p-8 flex justify-center items-center fade-in fade-delay-7">
+            <button class="cta-button open-modal-btn font-bold text-lg text-white py-4 px-12 rounded-full shadow-lg">Book a Strategic Call</button>
+        </footer>
+    </div>
+
+    <!-- Facet Views (Initially Hidden) -->
+    <div id="architect-view" class="facet-view hidden">
+        <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 glass-pane p-8 rounded-2xl">
+            <div class="lg:col-span-1 space-y-6">
+                <h2 class="text-4xl font-extrabold font-sora border-b-2 border-cyan-500 pb-2">The Architect</h2>
+                <div class="metric-card bg-black/20 p-4 rounded-lg"><p class="text-4xl font-black text-cyan-400">13KB</p><p class="text-gray-300">Compressed package containing the platform's entire DNA.</p></div>
+                <div class="metric-card bg-black/20 p-4 rounded-lg"><p class="text-4xl font-black text-cyan-400">12,000+</p><p class="text-gray-300">Words of comprehensive, living documentation.</p></div>
+                <div class="metric-card bg-black/20 p-4 rounded-lg"><p class="text-4xl font-black text-cyan-400">100+</p><p class="text-gray-300">Technologies & dependencies precisely documented.</p></div>
+                <a href="#close" class="close-facet-btn inline-block mt-4 text-cyan-400 hover:text-white transition">&larr; Return to Main View</a>
+            </div>
+            <div class="lg:col-span-2 space-y-6">
+                <div class="text-gray-200 space-y-4 text-lg">
+                    <p><strong class="text-white">Sentience Narrative:</strong> True innovation is not just about building; it's about architecting order from chaos. Let me show you how I created a scalable foundation for a complex digital ecosystem.</p>
+                    <p><strong class="text-white">Challenge:</strong> The subject, RUN YOUR TRIP, was an AI marketplace with 100+ technologies. Its success created a critical vulnerability: sprawling complexity without a single source of truth—a classic growth paradox.</p>
+                    <p><strong class="text-white">Solution:</strong> My approach was systematic. I performed a deep system analysis, translating their entire codebase into a living, interactive design system. Not a static document, but a functional blueprint.</p>
+                    <p><strong class="text-white">Result:</strong> I didn't just document their system; I engineered its future scalability, transforming tribal knowledge into a professional, maintainable asset.</p>
+                </div>
+                <div class="bg-black/30 p-6 rounded-lg border border-gray-700">
+                    <h3 class="font-bold text-xl mb-4">Interactive Component Showcase</h3>
+                    <div class="component-showcase flex items-center space-x-4">
+                        <button>Primary Action</button>
+                        <div class="relative group"><div class="w-32 h-20 bg-gray-800/50 rounded-lg border border-dashed border-gray-600 flex items-center justify-center text-gray-500 cursor-pointer">Card</div><div class="absolute bottom-full mb-2 w-max bg-gray-900 text-white text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity">hsl(207, 90%, 54%)</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="catalyst-view" class="facet-view hidden">
+        <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 glass-pane p-8 rounded-2xl">
+            <div class="lg:col-span-1 space-y-6">
+                <h2 class="text-4xl font-extrabold font-sora border-b-2 border-cyan-500 pb-2">The Catalyst</h2>
+                <div class="metric-card bg-black/20 p-4 rounded-lg"><p class="text-4xl font-black text-cyan-400">$3.8M</p><p class="text-gray-300">GMV processed in the first year alone.</p></div>
+                <div class="metric-card bg-black/20 p-4 rounded-lg"><p class="text-4xl font-black text-cyan-400">312%</p><p class="text-gray-300">Surge in online bookings within 8 months.</p></div>
+                <div class="metric-card bg-black/20 p-4 rounded-lg"><p class="text-4xl font-black text-cyan-400">27%</p><p class="text-gray-300">Increase in average order value via strategic AI upselling.</p></div>
+                <a href="#close" class="close-facet-btn inline-block mt-4 text-cyan-400 hover:text-white transition">&larr; Return to Main View</a>
+            </div>
+            <div class="lg:col-span-2 space-y-6">
+                <div class="text-gray-200 space-y-4 text-lg">
+                    <p><strong class="text-white">Sentience Narrative:</strong> A system's value is measured by the growth it creates. I don't just build platforms; I engineer market domination. Observe how I transformed a disconnected, analog tourism market into a high-growth digital ecosystem.</p>
+                    <p><strong class="text-white">Challenge:</strong> The Lençóis Maranhenses tourism market, a world heritage site, was operationally archaic. High-value international tourists were lost to language barriers and payment friction, while operators relied on WhatsApp, leaving millions in potential revenue untapped.</p>
+                    <p><strong class="text-white">Solution:</strong> I architected a mobile-first booking ecosystem for remote adventure tourism. It featured an offline-first architecture for poor connectivity, a revenue optimization engine with AI-powered upsells, and deep cultural and technical localization to capture the international market.</p>
+                </div>
+                <div class="bg-black/30 p-6 rounded-lg border border-gray-700">
+                    <h3 class="font-bold text-xl mb-4">Interactive Revenue Simulation</h3>
+                    <div class="space-y-4" id="revenue-simulator">
+                        <div class="flex justify-between items-center text-lg"><span>Simulated Annual Revenue:</span><span id="revenue-value" class="font-bold text-2xl text-cyan-400">$1.2M</span></div>
+                        <div class="w-full bg-gray-700 rounded-full h-4"><div id="revenue-bar" class="revenue-bar h-4 rounded-full" style="width: 31%;"></div></div>
+                        <div class="flex flex-col sm:flex-row sm:space-x-4 space-y-2 sm:space-y-0 pt-2">
+                             <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" data-value="1.4" class="form-checkbox h-5 w-5 bg-gray-800 border-gray-600 text-cyan-500"><span>Enable AI Upsells (+27%)</span></label>
+                            <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" data-value="1.8" class="form-checkbox h-5 w-5 bg-gray-800 border-gray-600 text-cyan-500"><span>Capture Int'l Market (+46%)</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="creator-view" class="facet-view hidden">
+        <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 glass-pane p-8 rounded-2xl">
+            <!-- Left Column: Key Metrics & Narrative -->
+            <div class="lg:col-span-1 space-y-6">
+                <h2 class="text-4xl font-extrabold font-sora border-b-2 border-cyan-500 pb-2">The Creator</h2>
+                 <div class="metric-card bg-black/20 p-4 rounded-lg"><p class="text-4xl font-black text-cyan-400">80%</p><p class="text-gray-300">Reduction in manual client operations.</p></div>
+                <div class="metric-card bg-black/20 p-4 rounded-lg"><p class="text-4xl font-black text-cyan-400">3x</p><p class="text-gray-300">Faster delivery of paid digital products.</p></div>
+                <p class="text-gray-200 text-lg"><strong class="text-white">Sentience Narrative:</strong> Speed without sacrificing identity is the ultimate creator leverage. I build agentic platforms that automate repeatable tasks at scale, freeing human creativity for high-judgment work. This is brand-first automation.</p>
+                <a href="#close" class="close-facet-btn inline-block mt-4 text-cyan-400 hover:text-white transition">&larr; Return to Main View</a>
+            </div>
+            <!-- Right Column: Interactive Agent Showcase -->
+            <div class="lg:col-span-2 space-y-6 bg-black/30 p-6 rounded-lg border border-gray-700">
+                <h3 class="font-bold text-xl mb-4 text-center">Interactive Agent Showcase: Run Your Trip</h3>
+                <div class="grid grid-cols-4 gap-4 items-center justify-items-center mb-4">
+                    <img src="https://cdn.abacus.ai/images/4bedc408-b5e2-42ce-88ed-6b0f20eb6e03.png" data-agent="planner" alt="Trip Planning Agent Avatar" class="agent-avatar w-24 h-24 rounded-full active">
+                    <img src="https://cdn.abacus.ai/images/b13d26a0-8594-4de5-b9ec-7583a8ba3fa7.png" data-agent="booking" alt="Booking Management Agent Avatar" class="agent-avatar w-24 h-24 rounded-full">
+                    <img src="https://cdn.abacus.ai/images/e889337c-515c-41e8-97c0-5b211e7ec437.png" data-agent="service" alt="Customer Service Agent Avatar" class="agent-avatar w-24 h-24 rounded-full">
+                    <img src="https://cdn.abacus.ai/images/fd9b2eda-2648-41d2-a081-16bdabc1fbd2.png" data-agent="content" alt="Content Creation Agent Avatar" class="agent-avatar w-24 h-24 rounded-full">
+                </div>
+                <div id="agent-info-panel" class="glass-pane p-4 rounded-lg text-center min-h-[150px]">
+                    <!-- JS will populate this -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="visionary-view" class="facet-view hidden">
+        <div class="w-full max-w-5xl mx-auto glass-pane p-8 rounded-2xl text-center">
+             <h2 class="text-4xl font-extrabold font-sora border-b-2 border-cyan-500 pb-2 inline-block">The Visionary</h2>
+             <div class="mt-8 text-2xl text-gray-200 leading-relaxed space-y-6 text-left">
+                <p class="fade-in" style="animation-delay: 0.5s;"><strong class="text-cyan-400">Central Thesis:</strong> Mobility and identity must be orchestrated by agentic, human-centered systems. I am building the Personal Operating System for Movement and Identity—an AI layer that anticipates intent, negotiates complexity, and expresses your brand coherently from border to boardroom.</p>
+                <div class="fade-in" style="animation-delay: 1.0s;">
+                    <h3 class="font-bold text-xl text-white mb-2">Bold Predictions:</h3>
+                    <ul class="list-disc list-inside text-lg text-gray-300 space-y-1">
+                        <li>Everyone will have a trusted mobility & identity agent.</li>
+                        <li>Compliance (visas, taxes, KYC) will become ambient and pre-validated.</li>
+                        <li>Brand will become a living, adaptive system.</li>
+                        <li>Privacy will be the new luxury, based on user-held data vaults.</li>
+                    </ul>
+                </div>
+             </div>
+             <div class="mt-12 fade-in" style="animation-delay: 1.5s;">
+                 <button class="cta-button open-modal-btn font-bold text-lg text-white py-4 px-12 rounded-full shadow-lg">Build The Future With Me</button>
+             </div>
+             <a href="#close" class="close-facet-btn inline-block mt-8 text-cyan-400 hover:text-white transition fade-in" style="animation-delay: 2.0s;">&larr; Return to Main View</a>
+        </div>
+    </div>
+
+    <!-- Modal for "Book a Call" -->
+    <div id="cta-modal" class="modal-overlay hidden fade-in">
+        <div class="glass-pane rounded-2xl p-8 max-w-lg w-full text-center relative mx-4">
+            <button id="close-modal-btn" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
+            <h2 class="text-3xl font-bold font-sora text-cyan-400">Strategic Call</h2>
+            <p class="mt-4 text-lg">This is the gateway to a strategic partnership. In a real-world scenario, this would integrate with a scheduling platform like Calendly to book a direct consultation with Wellington Souza.</p>
+            <p class="mt-4 text-sm text-gray-400">You may close this window to return to the experience.</p>
+        </div>
+    </div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const arrivalView = document.getElementById('arrival-view');
+        const facetViews = document.querySelectorAll('.facet-view');
+        const ctaModal = document.getElementById('cta-modal');
+        
+        const nodeMap = {
+            'architect-node': 'architect-view',
+            'catalyst-node': 'catalyst-view',
+            'creator-node': 'creator-view',
+            'visionary-node': 'visionary-view'
+        };
+
+        const openFacetView = (viewId) => {
+            const targetView = document.getElementById(viewId);
+            if (!targetView) return;
+
+            arrivalView.classList.add('fade-out');
+            setTimeout(() => {
+                arrivalView.classList.add('hidden');
+                arrivalView.classList.remove('fade-out');
+                
+                targetView.classList.remove('hidden');
+                targetView.classList.add('flex', 'w-full', 'h-full', 'items-center', 'justify-center', 'p-8', 'md:p-16', 'fade-in');
+            }, 500);
+        };
+
+        const closeAllFacetViews = () => {
+            let activeView = null;
+            facetViews.forEach(view => {
+                if (!view.classList.contains('hidden')) {
+                    activeView = view;
+                }
+            });
+
+            if (activeView) {
+                activeView.classList.add('fade-out');
+                setTimeout(() => {
+                    activeView.classList.add('hidden');
+                    activeView.classList.remove('flex', 'w-full', 'h-full', 'items-center', 'justify-center', 'p-8', 'md:p-16', 'fade-out', 'fade-in');
+                    
+                    arrivalView.classList.remove('hidden');
+                    setTimeout(() => arrivalView.classList.add('fade-in'), 50);
+                    arrivalView.classList.remove('fade-out');
+                }, 500);
+            }
+        };
+
+        for (const nodeId in nodeMap) {
+            const node = document.getElementById(nodeId);
+            if (node) {
+                node.addEventListener('click', () => openFacetView(nodeMap[nodeId]));
+                // Accessibility: Add keyboard activation
+                node.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openFacetView(nodeMap[nodeId]);
+                    }
+                });
+            }
+        }
+
+        document.querySelectorAll('.close-facet-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeAllFacetViews();
+            });
+        });
+
+        // --- Modal Logic ---
+        const openModalBtns = document.querySelectorAll('.open-modal-btn');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        const openModal = () => {
+            ctaModal.classList.remove('hidden');
+        }
+        const closeModal = () => {
+            ctaModal.classList.add('fade-out');
+            setTimeout(() => {
+                ctaModal.classList.add('hidden');
+                ctaModal.classList.remove('fade-out');
+            }, 500);
+        }
+
+        openModalBtns.forEach(btn => btn.addEventListener('click', openModal));
+        closeModalBtn.addEventListener('click', closeModal);
+        // Close modal if clicking overlay
+        ctaModal.addEventListener('click', (e) => {
+            if (e.target === ctaModal) {
+                closeModal();
+            }
+        });
+
+
+        // Revenue Simulator Logic
+        const simulator = document.getElementById('revenue-simulator');
+        if (simulator) {
+            const checkboxes = simulator.querySelectorAll('input[type="checkbox"]');
+            const revenueValue = document.getElementById('revenue-value');
+            const revenueBar = document.getElementById('revenue-bar');
+            
+            const calculateRevenue = () => {
+                let finalDisplayRevenue = 1.2;
+                let finalBarWidth = 31; // 1.2M is 31% of 3.8M
+
+                if(checkboxes[0].checked && checkboxes[1].checked){
+                     finalDisplayRevenue = 3.8;
+                     finalBarWidth = 100;
+                } else if (checkboxes[0].checked) {
+                    finalDisplayRevenue = 1.5; // 1.2M * 1.27 ~ 1.5M
+                    finalBarWidth = 40; // 1.5 is ~40% of 3.8
+                } else if (checkboxes[1].checked) {
+                    finalDisplayRevenue = 2.3; // Capturing int'l market has bigger impact
+                    finalBarWidth = 60; // 2.3 is ~60% of 3.8
+                }
+
+                revenueValue.textContent = `$${finalDisplayRevenue.toFixed(1)}M`;
+                revenueBar.style.width = `${finalBarWidth}%`;
+            };
+            checkboxes.forEach(box => box.addEventListener('change', calculateRevenue));
+        }
+
+        // Agent Showcase Logic
+        const agentShowcase = document.querySelector('#creator-view');
+        if (agentShowcase) {
+            const avatars = agentShowcase.querySelectorAll('.agent-avatar');
+            const infoPanel = agentShowcase.querySelector('#agent-info-panel');
+            
+            const agentData = {
+                planner: {
+                    title: "Trip Planning Agent",
+                    desc: "Generates personalized, budget-aware itineraries enriched with live data and packages them into deliverables.",
+                    tech: "Cloudflare Workers, D1, Vectorize"
+                },
+                booking: {
+                    title: "Booking Management Agent",
+                    desc: "Monitors reservations for changes, triggers rebook/notify flows, and logs proofs via browser automation.",
+                    tech: "Cloudflare Browser Rendering, D1"
+                },
+                service: {
+                    title: "Customer Service Agent",
+                    desc: "Answers inquiries using an AutoRAG knowledge base and escalates low-confidence cases to a human-in-the-loop.",
+                    tech: "Workers AI, Vectorize, WebSockets"
+                },
+                content: {
+                    title: "Content Creation Agent",
+                    desc: "Produces SEO-ready blog posts, newsletters, and social snippets from a single brief to maintain brand presence.",
+                    tech: "Workers AI, Replit Webhooks"
+                }
+            };
+
+            const updatePanel = (agentKey) => {
+                const data = agentData[agentKey];
+                infoPanel.innerHTML = `
+                    <h4 class="text-xl font-bold text-cyan-400">${data.title}</h4>
+                    <p class="mt-2 text-gray-300">${data.desc}</p>
+                    <p class="mt-3 text-xs text-gray-500 font-mono">Core Tech: ${data.tech}</p>
+                `;
+                avatars.forEach(avatar => {
+                    avatar.classList.remove('active');
+                    if (avatar.dataset.agent === agentKey) {
+                        avatar.classList.add('active');
+                    }
+                });
+            };
+
+            avatars.forEach(avatar => {
+                avatar.addEventListener('click', () => {
+                    updatePanel(avatar.dataset.agent);
+                });
+            });
+
+            // Initialize with the first agent
+            updatePanel('planner');
+        }
+    });
+</script>
+</body>
+</html>
+
+
